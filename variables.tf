@@ -35,6 +35,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_named_values : (
+        can(regex("^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$", v.name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementChildName: must match ^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_named_values : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -59,6 +67,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_named_values : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_named_values : (
+        can(regex("^[0-9a-zA-Z-]{1,50}$", v.api_management_name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementServiceName: must match ^[0-9a-zA-Z-]{1,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_named_values : (
+        can(regex("^[0-9a-zA-Z_.-]{1,256}$", v.display_name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementNamedValueDisplayName: must match ^[0-9a-zA-Z_.-]{1,256}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_named_values : (
         v.value_from_key_vault == null || (v.value_from_key_vault.identity_client_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.value_from_key_vault.identity_client_id))))
       )
     ])
@@ -72,6 +104,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
