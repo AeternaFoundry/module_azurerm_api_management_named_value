@@ -14,6 +14,16 @@ resource "azurerm_api_management_named_value" "api_management_named_values" {
   tags                = each.value.tags
   value               = each.value.value != null ? each.value.value : try(data.azurerm_key_vault_secret.value[each.key].value, null)
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "value_from_key_vault" {
     for_each = each.value.value_from_key_vault != null ? [each.value.value_from_key_vault] : []
     content {
