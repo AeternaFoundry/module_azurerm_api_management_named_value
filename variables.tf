@@ -46,6 +46,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_named_values : (
+        (v.value_key_vault_id == null) == (v.value_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both value_key_vault_id and value_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_named_values : (
         can(regex("^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$", v.name))
       )
     ])
